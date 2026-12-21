@@ -53,7 +53,7 @@ body.reduce .core,body.reduce .core:before,body.reduce .core:after{animation:non
 <button class="location" data-country="Германия" data-code="DE-01"><span class="flag">🇩🇪</span><span class="country">Германия</span><span class="code">DE · FRANKFURT</span></button>
 <button class="location" data-country="Япония" data-code="JP-01"><span class="flag">🇯🇵</span><span class="country">Япония</span><span class="code">JP · TOKYO</span></button>
 </div><p class="select-note" id="selectedText">Выбрана локация: США · US-01</p></section>
-<section class="panel"><div class="panel-head"><h3>Параметры</h3><span>СИСТЕМА</span></div><div class="metric-list"><div class="metric"><span>Режим</span><strong>Демо-интерфейс</strong></div><div class="metric"><span>Шифрование</span><strong>Не настроено</strong></div><div class="metric"><span>VPN-туннель</span><strong class="lime">OFFLINE</strong></div><div class="metric"><span>Версия</span><strong>1.0 CONCEPT</strong></div></div></section>
+<section class="panel"><div class="panel-head"><h3>Параметры</h3><span>СИСТЕМА</span></div><div class="metric-list"><div class="metric"><span>Режим</span><strong>Демо-интерфейс</strong></div><div class="metric"><span>Шифрование</span><strong>Не настроено</strong></div><div class="metric"><span>VPN-туннель</span><strong class="lime">OFFLINE</strong></div><div class="metric"><span>Каталог серверов</span><strong id="apiStatus">Проверка…</strong></div><div class="metric"><span>Версия</span><strong>1.0 CONCEPT</strong></div></div></section>
 </div>
 <div class="notice"><b>Демо-режим.</b> Кнопка запускает только визуальную демонстрацию интерфейса. VPN-сервер и системный туннель не настроены; интернет-трафик не шифруется и не защищается этим приложением.</div>
 <footer><span>MONOCHROME © 2026</span><span>DESIGNED FOR CLARITY</span></footer>
@@ -61,9 +61,23 @@ body.reduce .core,body.reduce .core:before,body.reduce .core:after{animation:non
 </div>
 <script>
 const locations=[...document.querySelectorAll('.location')],selectedText=document.getElementById('selectedText');
+(async()=>{
+  const status=document.getElementById('apiStatus');
+  try {
+    const response=await fetch('./servers.json',{cache:'no-store'});
+    if(!response.ok) throw new Error('registry unavailable');
+    const registry=await response.json();
+    const configured=Boolean(registry.apiBaseUrl && registry.apiBaseUrl.trim());
+    status.textContent=configured?'API задан':'API не настроен';
+    status.classList.toggle('lime',configured);
+    if(!configured) selectedText.textContent='Каталог загружен · серверы пока не настроены';
+  } catch {
+    status.textContent='Каталог недоступен';
+  }
+})();
 locations.forEach(btn=>btn.addEventListener('click',()=>{locations.forEach(x=>x.classList.toggle('selected',x===btn));selectedText.textContent='Выбрана локация: '+btn.dataset.country+' · '+btn.dataset.code;}));
 const demo=document.getElementById('demoBtn'),headline=document.getElementById('headline'),description=document.getElementById('description');
-demo.addEventListener('click',()=>{headline.innerHTML='Демо работает';description.textContent='Анимация интерфейса активна. Настоящее VPN-подключение по-прежнему не установлено.';demo.textContent='ДЕМО АКТИВНО';document.body.classList.add('reduce');});
+demo.addEventListener('click',()=>{headline.innerHTML='Демо работает';description.textContent='Анимация интерфейса активна. Настоящее VPN-подключение по-прежнему не установлено.';demo.textContent='ДЕМО АКТИВНО';});
 document.getElementById('resetBtn').addEventListener('click',()=>{headline.innerHTML='Связь не<br>установлена';description.textContent='Выбери локацию и изучи интерфейс. Реальное подключение станет доступно после настройки VPN-сервера.';demo.textContent='ПОСМОТРЕТЬ ДЕМО';document.body.classList.remove('reduce');});
 </script>
 </body>
