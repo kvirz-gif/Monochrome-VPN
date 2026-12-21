@@ -5,7 +5,8 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "api:dev": "node server.js"
   },
   "devDependencies": {
     "electron": "^35.0.0",
