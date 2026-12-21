@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Monochrome VPN — минималистичный чёрно-белый VPN-интерфейс.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Monochrome VPN</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#262626;--muted:#777;--white:#f3f3f3}
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 43%,#171717 0,#0b0b0b 34%,#070707 75%);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center}
+    .app{width:min(100% - 36px,440px);min-height:620px;display:flex;flex-direction:column;align-items:center;padding:34px 0 26px}
+    header{width:100%;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:12px;letter-spacing:.22em;font-weight:700}.version{font-size:10px;color:#666;letter-spacing:.12em}
+    main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px 0 28px}
+    .orb-wrap{height:142px;width:142px;display:grid;place-items:center;position:relative;margin-bottom:28px}
+    .orb-glow{position:absolute;width:100px;height:100px;border-radius:50%;background:#fff;filter:blur(38px);opacity:.07;transition:opacity .5s}
+    .orb{width:74px;height:74px;border-radius:43% 57% 61% 39% / 42% 39% 61% 58%;background:radial-gradient(ellipse at 32% 25%,#fff 0,#d8d8d8 13%,#777 29%,#242424 48%,#050505 68%,#aaa 83%,#f7f7f7 91%,#292929 100%);box-shadow:inset -7px -9px 16px #000, inset 4px 4px 13px #fff9,0 0 22px #fff2;filter:contrast(1.12);animation:float 6s ease-in-out infinite, morph 8s ease-in-out infinite;transition:filter .5s,opacity .5s}
+    .orb:after{content:"";display:block;width:28px;height:19px;border-radius:50%;background:#fff;filter:blur(10px);opacity:.48;transform:translate(13px,13px)}
+    .app.connected .orb{animation:float 3.5s ease-in-out infinite,morph 5s ease-in-out infinite;filter:contrast(1.35) brightness(1.2)}
+    .app.connected .orb-glow{opacity:.17}
+    .app.disconnected .orb{filter:grayscale(1) brightness(.7);opacity:.72}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg) scale(.96)}50%{transform:translateY(-7px) rotate(9deg) scale(1.04)}}
+    @keyframes morph{0%,100%{border-radius:43% 57% 61% 39% / 42% 39% 61% 58%}33%{border-radius:58% 42% 42% 58% / 53% 61% 39% 47%}66%{border-radius:38% 62% 55% 45% / 61% 42% 58% 39%}}
+    .eyebrow{font-size:10px;letter-spacing:.24em;color:#777;text-transform:uppercase;margin-bottom:11px}
+    h1{font-size:28px;font-weight:500;letter-spacing:-.045em;margin:0 0 10px}
+    .status{font-size:12px;color:#999;display:flex;align-items:center;gap:8px}
+    .dot{width:6px;height:6px;border-radius:50%;background:#777;box-shadow:0 0 9px #8888}
+    .app.connected .dot{background:#eee;box-shadow:0 0 10px #fff}
+    .connect{margin-top:36px;width:100%;height:52px;border:1px solid #eee;background:#eee;color:#080808;border-radius:4px;font-size:11px;font-weight:750;letter-spacing:.18em;cursor:pointer;transition:.2s}
+    .connect:hover{background:#fff;transform:translateY(-1px)}.connect:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .hint{margin:14px 0 0;text-align:center;color:#666;font-size:11px;line-height:1.6;max-width:320px}
+    .server{width:100%;margin-top:35px;border:1px solid var(--line);border-radius:5px;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;background:#ffffff05}
+    .server-label{font-size:9px;color:#666;letter-spacing:.16em;margin-bottom:6px}.server-name{font-size:12px;color:#ddd}
+    .server-state{font-size:10px;color:#777;letter-spacing:.08em}
+    footer{width:100%;border-top:1px solid #202020;padding-top:17px;display:flex;justify-content:space-between;color:#555;font-size:9px;letter-spacing:.1em}
+    .install{color:#bbb;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;cursor:pointer}.install:hover{color:white}
+    .notice{margin-top:18px;padding:12px 14px;border:1px solid #292929;background:#ffffff06;border-radius:4px;color:#888;font-size:10px;line-height:1.55}
+    @media(max-height:700px){.app{min-height:560px;padding-top:22px}main{padding:18px 0}.orb-wrap{margin-bottom:15px}.server{margin-top:22px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app disconnected" id="app">
+    <header><div class="brand">MONOCHROME<span style="color:#666">.</span></div><div class="version">VPN CLIENT / 01</div></header>
+    <main>
+      <div class="orb-wrap" aria-hidden="true"><div class="orb-glow"></div><div class="orb"></div></div>
+      <div class="eyebrow">PRIVATE CONNECTION</div>
+      <h1 id="headline">Не подключено</h1>
+      <div class="status"><span class="dot"></span><span id="status">Ожидание VPN-туннеля</span></div>
+      <button class="connect" id="connect" disabled>VPN НЕ НАСТРОЕН</button>
+      <p class="hint">Индикатор станет ярче и начнёт двигаться активнее после подтверждения настоящего VPN-соединения.</p>
+      <div class="server"><div><div class="server-label">ТЕКУЩИЙ СЕРВЕР</div><div class="server-name">Не выбран</div></div><div class="server-state">NO TUNNEL</div></div>
+      <div class="notice">Демо-интерфейс. Настоящий VPN-сервер и системный туннель пока не подключены — интернет-трафик не защищён.</div>
+    </main>
+    <footer><span>MONOCHROME VPN · 2026</span><button class="install" id="install" hidden>УСТАНОВИТЬ ↗</button><span>BLACK / WHITE</span></footer>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    }
+    let installPrompt;
+    const installButton=document.getElementById('install');
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
+    installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
+    // The visual state is deliberately not switchable until a real native VPN adapter is connected.
+  </script>
+</body>
+</html>
