@@ -23,7 +23,8 @@
       "sw.js",
       "icon.svg",
       "main.cjs",
-      "package.json"
+      "package.json",
+      "servers.json"
     ],
     "win": {
       "target": [
