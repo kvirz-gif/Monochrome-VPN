@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "apiBaseUrl": "",
+  "status": "unconfigured",
+  "note": "No VPN servers are configured. Do not display these entries as online.",
+  "servers": [
+    {
+      "id": "us-01",
+      "country": "United States",
+      "city": "New York",
+      "region": "US",
+      "endpoint": null,
+      "status": "unconfigured",
+      "protocol": "wireguard"
+    },
+    {
+      "id": "de-01",
+      "country": "Germany",
+      "city": "Frankfurt",
+      "region": "DE",
+      "endpoint": null,
+      "status": "unconfigured",
+      "protocol": "wireguard"
+    },
+    {
+      "id": "jp-01",
+      "country": "Japan",
+      "city": "Tokyo",
+      "region": "JP",
+      "endpoint": null,
+      "status": "unconfigured",
+      "protocol": "wireguard"
+    }
+  ]
+}
