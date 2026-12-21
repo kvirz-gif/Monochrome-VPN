@@ -28,8 +28,7 @@
     "win": {
       "target": [
         "nsis"
-      ],
-      "icon": "icon.svg"
+      ]
     },
     "nsis": {
       "oneClick": false,
