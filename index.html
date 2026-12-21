@@ -1,118 +1,70 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="Monochrome VPN — минималистичный чёрно-белый VPN-интерфейс.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>Monochrome VPN</title>
-  <style>
-    :root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#262626;--muted:#777;--white:#f3f3f3}
-    *{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 43%,#171717 0,#0b0b0b 34%,#070707 75%);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center}
-    .app{position:relative;z-index:1;width:min(100% - 36px,920px);min-height:620px;display:grid;grid-template-columns:220px minmax(0,1fr);align-items:stretch;gap:24px;padding:28px 0 24px}
-    .workspace{min-width:0;display:flex;flex-direction:column;align-items:center}
-    .servers-panel{align-self:stretch;border:1px solid var(--line);border-radius:6px;background:#ffffff04;padding:18px 14px}
-    .servers-heading{font-size:10px;letter-spacing:.2em;color:#888;margin:2px 0 16px}
-    .server-option{position:relative;isolation:isolate;overflow:hidden;width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 10px;margin:7px 0;border:1px solid #292929;border-radius:4px;background:#ffffff04;color:#eee;cursor:pointer;font:inherit;transition:.2s}
-    .server-option:before{content:attr(data-bg-flag);position:absolute;z-index:0;right:10px;top:50%;transform:translateY(-50%) scale(1.65);font-size:34px;line-height:1;filter:blur(5px) grayscale(.35);opacity:.22;pointer-events:none;transition:opacity .2s,filter .2s}
-    .server-option:hover:before,.server-option[aria-pressed=true]:before{opacity:.34;filter:blur(4px) grayscale(.15)}
-    .server-option>*{position:relative;z-index:1}
-    .server-option:hover{background:#ffffff0b;border-color:#555}
-    .server-option[aria-pressed=true]{border-color:#aaa;background:#ffffff10}
-    .server-flag{font-size:18px}.server-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.server-country{font-size:11px}.server-code{font-size:9px;color:#777;letter-spacing:.1em}.server-unavailable{margin-left:auto;font-size:8px;color:#777;letter-spacing:.08em}
-    .servers-footnote{margin-top:18px;padding-top:14px;border-top:1px solid #292929;color:#666;font-size:9px;line-height:1.6}
-    header{width:100%;display:flex;align-items:center;justify-content:space-between}.head-right{display:flex;align-items:center;gap:14px}.menu-btn{border:1px solid #333;background:#111;color:#eee;border-radius:4px;padding:9px 11px;font-size:10px;letter-spacing:.12em;cursor:pointer}.menu-btn:hover{background:#222}
-    .brand{font-size:12px;letter-spacing:.22em;font-weight:700}.version{font-size:10px;color:#666;letter-spacing:.12em}
-    main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px 0 28px}
-    .orb-wrap{height:142px;width:142px;display:grid;place-items:center;position:relative;margin-bottom:28px}
-    .orb-glow{position:absolute;width:100px;height:100px;border-radius:50%;background:#fff;filter:blur(38px);opacity:.07;transition:opacity .5s}
-    .orb{width:74px;height:74px;border-radius:43% 57% 61% 39% / 42% 39% 61% 58%;background:radial-gradient(ellipse at 32% 25%,#fff 0,#d8d8d8 13%,#777 29%,#242424 48%,#050505 68%,#aaa 83%,#f7f7f7 91%,#292929 100%);box-shadow:inset -7px -9px 16px #000, inset 4px 4px 13px #fff9,0 0 22px #fff2;filter:contrast(1.12);animation:float 6s ease-in-out infinite, morph 8s ease-in-out infinite;transition:filter .5s,opacity .5s}
-    .orb:after{content:"";display:block;width:28px;height:19px;border-radius:50%;background:#fff;filter:blur(10px);opacity:.48;transform:translate(13px,13px)}
-    .app.connected .orb{animation:float 3.5s ease-in-out infinite,morph 5s ease-in-out infinite;filter:contrast(1.35) brightness(1.2)}
-    .app.connected .orb-glow{opacity:.17}
-    .app.disconnected .orb{filter:grayscale(1) brightness(.7);opacity:.72}
-    @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg) scale(.96)}50%{transform:translateY(-7px) rotate(9deg) scale(1.04)}}
-    @keyframes morph{0%,100%{border-radius:43% 57% 61% 39% / 42% 39% 61% 58%}33%{border-radius:58% 42% 42% 58% / 53% 61% 39% 47%}66%{border-radius:38% 62% 55% 45% / 61% 42% 58% 39%}}
-    .eyebrow{font-size:10px;letter-spacing:.24em;color:#777;text-transform:uppercase;margin-bottom:11px}
-    h1{font-size:28px;font-weight:500;letter-spacing:-.045em;margin:0 0 10px}
-    .status{font-size:12px;color:#999;display:flex;align-items:center;gap:8px}
-    .dot{width:6px;height:6px;border-radius:50%;background:#777;box-shadow:0 0 9px #8888}
-    .app.connected .dot{background:#eee;box-shadow:0 0 10px #fff}
-    .connect{margin-top:36px;width:100%;height:52px;border:1px solid #eee;background:#eee;color:#080808;border-radius:4px;font-size:11px;font-weight:750;letter-spacing:.18em;cursor:pointer;transition:.2s}
-    .connect:hover{background:#fff;transform:translateY(-1px)}.connect:disabled{opacity:.45;cursor:not-allowed;transform:none}
-    .hint{margin:14px 0 0;text-align:center;color:#666;font-size:11px;line-height:1.6;max-width:320px}
-    .server{width:100%;margin-top:35px;border:1px solid var(--line);border-radius:5px;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;background:#ffffff05}
-    .server-label{font-size:9px;color:#666;letter-spacing:.16em;margin-bottom:6px}.server-name{font-size:12px;color:#ddd}
-    .server-state{font-size:10px;color:#777;letter-spacing:.08em}
-    footer{width:100%;border-top:1px solid #202020;padding-top:17px;display:flex;justify-content:space-between;color:#555;font-size:9px;letter-spacing:.1em}
-    .install{color:#bbb;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;cursor:pointer}.install:hover{color:white}
-    .notice{margin-top:18px;padding:12px 14px;border:1px solid #292929;background:#ffffff06;border-radius:4px;color:#888;font-size:10px;line-height:1.55}
-    
-    #particles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-    .drawer-backdrop{position:fixed;inset:0;background:#0009;opacity:0;visibility:hidden;transition:.25s;z-index:5}
-    .drawer{position:fixed;right:0;top:0;height:100%;width:min(330px,86vw);padding:28px 24px;background:linear-gradient(160deg,#171717,#090909);border-left:1px solid #333;transform:translateX(102%);transition:transform .3s ease;z-index:6;box-shadow:-20px 0 60px #0008}
-    body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{opacity:1;visibility:visible}
-    .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.drawer-title{font-size:12px;letter-spacing:.2em}.close-btn{background:none;border:1px solid #444;color:#eee;border-radius:4px;padding:7px 10px;cursor:pointer}
-    .nav-item{width:100%;text-align:left;padding:15px 12px;border:1px solid #292929;background:#ffffff06;color:#ddd;margin:6px 0;border-radius:4px;cursor:pointer;font:inherit;font-size:12px}.nav-item.active{border-color:#aaa;background:#ffffff12}
-    .drawer-section{margin-top:26px;padding-top:20px;border-top:1px solid #292929}.section-caption{font-size:9px;letter-spacing:.2em;color:#777;margin-bottom:16px}
-    .setting{display:flex;align-items:center;justify-content:space-between;color:#bbb;font-size:12px;margin:17px 0}
-    .setting input{accent-color:#eee;width:16px;height:16px}.about-text{font-size:11px;line-height:1.7;color:#888}
-    @media(max-width:680px){.app{width:min(100% - 24px,520px);grid-template-columns:1fr;gap:14px;padding-top:16px}.servers-panel{order:0;padding:13px}.workspace{order:1}.servers-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.servers-heading,.servers-footnote{grid-column:1/-1}.server-option{margin:0;padding:9px 6px;gap:6px;flex-wrap:wrap}.server-unavailable{display:none}.server-country{font-size:10px}.server-code{font-size:8px}}
-    @media(max-height:700px){.app{min-height:560px;padding-top:22px}main{padding:18px 0}.orb-wrap{margin-bottom:15px}.server{margin-top:22px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0d0b">
+<meta name="description" content="Monochrome — концепт VPN-интерфейса.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>MONOCHROME — Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#090d0b;--panel:#101713;--panel2:#141e18;--line:#26352c;--muted:#819087;--text:#edf5ef;--lime:#c5ff69;--lime2:#8fca45}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% 16%,#1b3021 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit}.shell{max-width:1200px;min-height:100vh;margin:auto;padding:26px 34px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:30px}
+aside{border-right:1px solid var(--line);padding:7px 24px 20px 0;display:flex;flex-direction:column}.logo{font-size:15px;font-weight:850;letter-spacing:.16em}.logo span{color:var(--lime)}.tag{font-size:9px;letter-spacing:.18em;color:var(--muted);margin-top:7px}
+.nav-label{font-size:9px;color:#718078;letter-spacing:.2em;margin:48px 0 13px}.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;color:#8f9d94;font-size:12px;margin:3px 0}.nav.active{background:#c5ff6914;color:var(--lime);border:1px solid #c5ff6928}.nav i{font-style:normal;font-size:15px;width:17px;text-align:center}
+.aside-bottom{margin-top:auto}.mini-card{padding:15px;border:1px solid var(--line);background:#ffffff05;border-radius:12px}.mini-card b{font-size:10px;letter-spacing:.12em}.mini-card p{font-size:10px;line-height:1.6;color:var(--muted);margin:9px 0 0}
+main{min-width:0;padding:5px 0 24px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}.crumb{font-size:11px;color:var(--muted)}.crumb b{color:var(--text);font-weight:550}.top-right{display:flex;align-items:center;gap:10px}.demo-pill{font-size:9px;letter-spacing:.13em;color:var(--lime);padding:8px 11px;border:1px solid #c5ff6940;border-radius:30px;background:#c5ff690c}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#26352c;color:var(--lime);font-size:11px}
+.intro{display:flex;align-items:end;justify-content:space-between;margin-bottom:20px}.eyebrow{font-size:9px;color:var(--lime);letter-spacing:.23em;margin-bottom:10px}.intro h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.055em;margin:0;font-weight:650}.intro p{font-size:11px;color:var(--muted);margin:10px 0 0}
+.hero{position:relative;overflow:hidden;min-height:310px;border:1px solid #354638;border-radius:18px;background:linear-gradient(115deg,#17241a,#111b15 55%,#1b2b1d);display:grid;grid-template-columns:1.1fr .9fr;padding:30px 34px;align-items:center}
+.hero:before{content:"";position:absolute;width:390px;height:390px;border-radius:50%;right:5%;top:50%;transform:translateY(-50%);background:radial-gradient(circle,#c5ff6918 0,transparent 67%);pointer-events:none}
+.hero-copy{position:relative;z-index:1}.hero-copy .small{font-size:9px;letter-spacing:.2em;color:#a2b5a7}.hero h2{font-size:29px;letter-spacing:-.04em;line-height:1.15;margin:13px 0 10px}.hero-copy p{font-size:11px;line-height:1.7;color:#9aa99e;max-width:330px;margin:0}
+.orb-area{height:230px;display:grid;place-items:center;position:relative}.ring{position:absolute;width:205px;height:205px;border:1px solid #c5ff692b;border-radius:50%;box-shadow:0 0 50px #c5ff690d,inset 0 0 40px #c5ff6908}.ring:before,.ring:after{content:"";position:absolute;inset:16px;border:1px dashed #c5ff692c;border-radius:50%}.ring:after{inset:35px;border-style:solid;opacity:.6}.core{width:105px;height:105px;border-radius:34% 66% 58% 42% / 43% 39% 61% 57%;background:radial-gradient(circle at 33% 27%,#f1ffc8 0,#c5ff69 13%,#6e9f3f 35%,#263c28 66%,#101a13 100%);box-shadow:inset -12px -13px 24px #08100a,0 0 38px #c5ff6940;animation:drift 7s ease-in-out infinite,shape 10s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-9px) rotate(13deg)}}@keyframes shape{0%,100%{border-radius:34% 66% 58% 42% / 43% 39% 61% 57%}50%{border-radius:59% 41% 37% 63% / 55% 63% 37% 45%}}
+.hero-bottom{display:flex;gap:9px;align-items:center;margin-top:22px}.action{background:var(--lime);border:0;border-radius:8px;padding:12px 17px;color:#10170c;font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}.action:hover{background:#d8ff9b}.sub-action{background:#ffffff08;border:1px solid #ffffff20;color:#dce7de;border-radius:8px;padding:11px 14px;font-size:10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:17px}.panel{background:linear-gradient(145deg,#111a14,#0e1511);border:1px solid var(--line);border-radius:14px;padding:19px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panel-head h3{font-size:11px;font-weight:650;margin:0}.panel-head span{font-size:9px;color:var(--muted)}
+.locations{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.location{background:#ffffff04;border:1px solid #2b3a30;border-radius:10px;padding:12px 10px;text-align:left;color:var(--text);cursor:pointer;transition:.2s}.location:hover{border-color:#728d5c}.location.selected{border-color:var(--lime);background:#c5ff6910}.flag{font-size:19px}.country{display:block;font-size:10px;margin-top:9px}.code{display:block;color:#809087;font-size:8px;margin-top:4px;letter-spacing:.1em}.select-note{font-size:9px;color:#748279;margin:12px 0 0}
+.metric-list{display:grid;gap:14px}.metric{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#9aaa9f}.metric strong{font-size:10px;color:#e5eee7;font-weight:600}.metric strong.lime{color:var(--lime)}
+.notice{margin-top:17px;padding:13px 15px;border:1px solid #665a2d;border-radius:10px;background:#c5a94b0b;color:#b9ae83;font-size:10px;line-height:1.6}.notice b{color:#e0d29a}
+footer{display:flex;justify-content:space-between;margin-top:23px;color:#5e6d63;font-size:9px;letter-spacing:.1em}
+body.reduce .core{animation:none}body.reduce *{scroll-behavior:auto!important;transition:none!important}
+@media(max-width:760px){.shell{grid-template-columns:1fr;padding:18px;gap:20px}aside{border-right:0;border-bottom:1px solid var(--line);padding:0 0 15px;display:grid;grid-template-columns:1fr auto;align-items:center}.nav-label,.nav,.aside-bottom{display:none}.topbar{margin-bottom:27px}.hero{grid-template-columns:1fr;padding:24px;min-height:0}.orb-area{height:190px;grid-row:1}.hero-copy{grid-row:2}.grid{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column;gap:12px}.locations{gap:6px}.location{padding:10px 7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<canvas id="particles" aria-hidden="true"></canvas>
-  <div class="drawer-backdrop" id="backdrop"></div><aside class="drawer" id="drawer" aria-label="Боковое меню"><div class="drawer-head"><div class="drawer-title">MONOCHROME / MENU</div><button class="close-btn" id="menuClose">✕</button></div><button class="nav-item active" data-page="home">⌂ &nbsp; Главная</button><button class="nav-item" data-page="settings">⚙ &nbsp; Настройки</button><button class="nav-item" data-page="about">ⓘ &nbsp; О приложении</button><section class="drawer-section" id="settingsPanel" hidden><div class="section-caption">ВИЗУАЛЬНЫЕ НАСТРОЙКИ</div><label class="setting">Анимированные точки <input type="checkbox" id="particlesToggle" checked></label><label class="setting">Уменьшить движение <input type="checkbox" id="reduceMotion"></label><label class="setting">Свечение интерфейса <input type="checkbox" id="glowToggle" checked></label></section><section class="drawer-section" id="aboutPanel" hidden><div class="section-caption">ABOUT</div><p class="about-text">Monochrome VPN — минималистичный интерфейс в чёрно-белой эстетике.<br><br>Сейчас это визуальная демо-версия. Настоящее VPN-подключение требует отдельного системного компонента и VPN-сервера.</p></section></aside>
-  <div class="app disconnected" id="app">
-    <aside class="servers-panel" aria-label="Список серверов"><div class="servers-heading">ЛОКАЦИИ</div><button class="server-option" data-server="US-01" data-country="США" data-bg-flag="🇺🇸" aria-pressed="true"><span class="server-flag">🇺🇸</span><span class="server-copy"><span class="server-country">США</span><span class="server-code">US-01</span></span><span class="server-unavailable">НЕТ</span></button><button class="server-option" data-server="DE-01" data-country="Германия" data-bg-flag="🇩🇪" aria-pressed="false"><span class="server-flag">🇩🇪</span><span class="server-copy"><span class="server-country">Германия</span><span class="server-code">DE-01</span></span><span class="server-unavailable">НЕТ</span></button><button class="server-option" data-server="JP-01" data-country="Япония" data-bg-flag="🇯🇵" aria-pressed="false"><span class="server-flag">🇯🇵</span><span class="server-copy"><span class="server-country">Япония</span><span class="server-code">JP-01</span></span><span class="server-unavailable">НЕТ</span></button><div class="servers-footnote">Серверы пока не развернуты. Выбор локации не запускает VPN-подключение.</div></aside>
-    <div class="workspace"><header><div class="brand">MONOCHROME<span style="color:#666">.</span></div><div class="head-right"><div class="version">VPN CLIENT / 01</div><button class="menu-btn" id="menuOpen" aria-label="Открыть меню">МЕНЮ ☰</button></div></header>
-    <main>
-      <div class="orb-wrap" aria-hidden="true"><div class="orb-glow"></div><div class="orb"></div></div>
-      <div class="eyebrow">PRIVATE CONNECTION</div>
-      <h1 id="headline">Не подключено</h1>
-      <div class="status"><span class="dot"></span><span id="status">Ожидание VPN-туннеля</span></div>
-      <button class="connect" id="connect" disabled>VPN НЕ НАСТРОЕН</button>
-      <p class="hint">Индикатор станет ярче и начнёт двигаться активнее после подтверждения настоящего VPN-соединения.</p>
-      <div class="server"><div><div class="server-label">ТЕКУЩИЙ СЕРВЕР</div><div class="server-name">Не выбран</div></div><div class="server-state">NO TUNNEL</div></div>
-      <div class="notice">Демо-интерфейс. Настоящий VPN-сервер и системный туннель пока не подключены — интернет-трафик не защищён.</div>
-    </main>
-    <footer><span>MONOCHROME VPN · 2026</span><button class="install" id="install" hidden>УСТАНОВИТЬ ↗</button><span>BLACK / WHITE</span></footer></div>
-  </div>
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    }
-    let installPrompt;
-    const installButton=document.getElementById('install');
-    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
-    installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
-
-    const drawer=document.getElementById('drawer'), settingsPanel=document.getElementById('settingsPanel'), aboutPanel=document.getElementById('aboutPanel');
-    const closeMenu=()=>document.body.classList.remove('menu-open');
-    document.getElementById('menuOpen').onclick=()=>document.body.classList.add('menu-open');
-    document.getElementById('menuClose').onclick=closeMenu;document.getElementById('backdrop').onclick=closeMenu;
-    document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
-      document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===btn));
-      settingsPanel.hidden=btn.dataset.page!=='settings';aboutPanel.hidden=btn.dataset.page!=='about';
-      if(btn.dataset.page==='home'){settingsPanel.hidden=true;aboutPanel.hidden=true;}
-    }));
-    const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let dots=[],raf=0;
-    function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);dots=Array.from({length:Math.min(95,Math.floor(innerWidth/13))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.5+.35,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,a:Math.random()*.55+.2}));}
-    function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of dots){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+p.a+')';ctx.fill();}raf=requestAnimationFrame(animate);}
-    resize();animate();addEventListener('resize',resize);
-    document.getElementById('particlesToggle').onchange=e=>{canvas.style.display=e.target.checked?'block':'none'};
-    document.getElementById('reduceMotion').onchange=e=>{if(e.target.checked){cancelAnimationFrame(raf);ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of dots){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fill();}}else animate();};
-    document.getElementById('glowToggle').onchange=e=>document.querySelector('.orb-glow').style.opacity=e.target.checked?'.07':'0';
-    const serverName=document.querySelector('.server-name');
-    document.querySelectorAll('.server-option').forEach(option=>option.addEventListener('click',()=>{
-      document.querySelectorAll('.server-option').forEach(item=>item.setAttribute('aria-pressed',String(item===option)));
-      serverName.textContent=option.dataset.country+' · '+option.dataset.server;
-    }));
-    // Server entries are location placeholders only; no VPN tunnel or traffic routing is implemented.
-  </script>
+<div class="shell">
+<aside>
+<div><div class="logo">MONO<span>CHROME</span></div><div class="tag">SECURE NETWORK CONCEPT</div></div>
+<div class="nav-label">WORKSPACE</div><div class="nav active"><i>◈</i> Обзор</div><div class="nav"><i>⌁</i> Локации</div><div class="nav"><i>⚙</i> Настройки</div>
+<div class="aside-bottom"><div class="mini-card"><b>ВАЖНО ЗНАТЬ</b><p>Это визуальный концепт. Реальный VPN-туннель пока не подключён.</p></div></div>
+</aside>
+<main>
+<div class="topbar"><div class="crumb">Workspace <span> / </span> <b>Обзор</b></div><div class="top-right"><span class="demo-pill">● DEMO MODE</span><div class="avatar">M</div></div></div>
+<div class="intro"><div><div class="eyebrow">CONTROL CENTER / 01</div><h1>Твоя сеть. Твои правила.</h1><p>Минималистичная панель управления соединением.</p></div></div>
+<section class="hero">
+<div class="hero-copy"><div class="small">СТАТУС СОЕДИНЕНИЯ</div><h2 id="headline">Связь не<br>установлена</h2><p id="description">Выбери локацию и изучи интерфейс. Реальное подключение станет доступно после настройки VPN-сервера.</p><div class="hero-bottom"><button class="action" id="demoBtn">ПОСМОТРЕТЬ ДЕМО</button><button class="sub-action" id="resetBtn">Сбросить</button></div></div>
+<div class="orb-area"><div class="ring"></div><div class="core"></div></div>
+</section>
+<div class="grid">
+<section class="panel"><div class="panel-head"><h3>Выбрать локацию</h3><span>3 РЕГИОНА</span></div><div class="locations">
+<button class="location selected" data-country="США" data-code="US-01"><span class="flag">🇺🇸</span><span class="country">США</span><span class="code">US · NEW YORK</span></button>
+<button class="location" data-country="Германия" data-code="DE-01"><span class="flag">🇩🇪</span><span class="country">Германия</span><span class="code">DE · FRANKFURT</span></button>
+<button class="location" data-country="Япония" data-code="JP-01"><span class="flag">🇯🇵</span><span class="country">Япония</span><span class="code">JP · TOKYO</span></button>
+</div><p class="select-note" id="selectedText">Выбрана локация: США · US-01</p></section>
+<section class="panel"><div class="panel-head"><h3>Параметры</h3><span>СИСТЕМА</span></div><div class="metric-list"><div class="metric"><span>Режим</span><strong>Демо-интерфейс</strong></div><div class="metric"><span>Шифрование</span><strong>Не настроено</strong></div><div class="metric"><span>VPN-туннель</span><strong class="lime">OFFLINE</strong></div><div class="metric"><span>Версия</span><strong>1.0 CONCEPT</strong></div></div></section>
+</div>
+<div class="notice"><b>Демо-режим.</b> Кнопка запускает только визуальную демонстрацию интерфейса. VPN-сервер и системный туннель не настроены; интернет-трафик не шифруется и не защищается этим приложением.</div>
+<footer><span>MONOCHROME © 2026</span><span>DESIGNED FOR CLARITY</span></footer>
+</main>
+</div>
+<script>
+const locations=[...document.querySelectorAll('.location')],selectedText=document.getElementById('selectedText');
+locations.forEach(btn=>btn.addEventListener('click',()=>{locations.forEach(x=>x.classList.toggle('selected',x===btn));selectedText.textContent='Выбрана локация: '+btn.dataset.country+' · '+btn.dataset.code;}));
+const demo=document.getElementById('demoBtn'),headline=document.getElementById('headline'),description=document.getElementById('description');
+demo.addEventListener('click',()=>{headline.innerHTML='Демо работает';description.textContent='Анимация интерфейса активна. Настоящее VPN-подключение по-прежнему не установлено.';demo.textContent='ДЕМО АКТИВНО';document.body.classList.add('reduce');});
+document.getElementById('resetBtn').addEventListener('click',()=>{headline.innerHTML='Связь не<br>установлена';description.textContent='Выбери локацию и изучи интерфейс. Реальное подключение станет доступно после настройки VPN-сервера.';demo.textContent='ПОСМОТРЕТЬ ДЕМО';document.body.classList.remove('reduce');});
+</script>
 </body>
 </html>
